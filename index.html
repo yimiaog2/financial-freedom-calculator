@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live on the interest</title>
+<meta name="claude:search" content="A pixel-art financial freedom calculator. Set your age, the age you want to be free, your bank interest rate and a lifestyle from just enough to luxury, and it shows how much you need to earn each month so that bank interest alone pays for your living costs. Retro 8-bit money look in green and gold with a coin-stack chart of the deposit growing by age. Also known as a FIRE calculator or retirement savings calculator.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a gold "payslip" states the answer on top; below it, cream control
+   cards on the left and the vault (stats + coin-stack chart) on the right.
+   One visual world, single theme: a dark green bank vault. */
+:root {
+  color-scheme: light;
+  --vault: #0d2b1e;        /* page background */
+  --vault-2: #174330;      /* raised vault surfaces, grid lines */
+  --paper: #f4edcf;        /* cards */
+  --paper-2: #e4d9ae;      /* card insets */
+  --ink: #10231a;          /* text and pixel outlines */
+  --gold: #f5c542;         /* money you put in, the accent */
+  --gold-deep: #c58a17;
+  --bill: #45ab63;         /* interest the bank adds */
+  --bill-deep: #1f6b3a;
+  --alarm: #d9482f;        /* tax, warnings */
+  --font-display: "Press Start 2P", "Courier New", monospace;
+  --font-body: "Pixelify Sans", "Trebuchet MS", Verdana, sans-serif;
+  --px: 4px;
+}
+* { box-sizing: border-box; }
+html { background: var(--vault); }
+body {
+  margin: 0;
+  background:
+    linear-gradient(var(--vault-2) 2px, transparent 2px) 0 0 / 32px 32px,
+    linear-gradient(90deg, var(--vault-2) 2px, transparent 2px) 0 0 / 32px 32px,
+    var(--vault);
+  color: var(--paper);
+  font-family: var(--font-body);
+  font-size: 18px;
+  line-height: 1.35;
+}
+.wrap { max-width: 1180px; margin: 0 auto; padding: 24px 16px 48px; display: flex; flex-direction: column; gap: 24px; }
+
+/* ---------- header ---------- */
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.coin { display: inline-block; width: 16px; height: 16px; background: var(--coin) center / 100% 100% no-repeat; image-rendering: pixelated; flex: none; }
+.coin.xl { width: 56px; height: 56px; animation: bob 1.2s steps(2) infinite; }
+@keyframes bob { 50% { transform: translateY(-4px); } }
+@media (prefers-reduced-motion: reduce) { .coin.xl { animation: none; } }
+h1 { font-family: var(--font-display); font-size: clamp(18px, 3.6vw, 30px); line-height: 1.4; margin: 0; color: var(--gold); text-shadow: 4px 4px 0 var(--ink); text-wrap: balance; }
+header p { margin: 6px 0 0; max-width: 62ch; }
+
+/* ---------- shared card ---------- */
+.card {
+  background: var(--paper); color: var(--ink);
+  border: var(--px) solid var(--ink);
+  box-shadow: 8px 8px 0 rgba(0, 0, 0, .45);
+  padding: 20px;
+  min-width: 0;
+}
+h2 { font-family: var(--font-display); font-size: 12px; line-height: 1.6; letter-spacing: .5px; margin: 0 0 16px; text-transform: uppercase; }
+.hint { font-size: 15px; margin: 0; opacity: .8; }
+
+/* ---------- the answer ---------- */
+.answer { background: var(--gold); border-color: var(--ink); outline: var(--px) solid var(--gold-deep); outline-offset: calc(var(--px) * -3); padding: 28px 28px 24px; }
+.answer .lead { margin: 0 0 12px; font-size: 20px; font-weight: 600; }
+.big { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 16px; }
+.big b { font-family: var(--font-display); font-weight: 400; font-size: clamp(28px, 7.4vw, 64px); line-height: 1.2; text-shadow: 4px 4px 0 var(--gold-deep); overflow-wrap: anywhere; }
+.big span { font-family: var(--font-display); font-size: clamp(10px, 1.6vw, 14px); line-height: 1.6; }
+.answer .sub { margin: 14px 0 18px; max-width: 70ch; font-size: 19px; }
+.split { display: flex; height: 32px; border: var(--px) solid var(--ink); background: var(--ink); gap: var(--px); }
+.split i { display: block; min-width: 0; transition: flex-grow .15s steps(4); }
+.s-live { background: var(--paper); }
+.s-save { background: var(--bill); }
+.s-tax { background: var(--alarm); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 24px; margin: 12px 0 0; padding: 0; list-style: none; font-weight: 600; font-variant-numeric: tabular-nums; }
+.legend li { display: flex; align-items: center; gap: 8px; }
+.sw { width: 16px; height: 16px; border: 3px solid var(--ink); flex: none; }
+.answer.bad { background: var(--alarm); color: var(--paper); outline-color: #8f2a18; }
+.answer.bad .big b { text-shadow: 4px 4px 0 #8f2a18; font-size: clamp(18px, 4vw, 34px); }
+
+/* ---------- two columns ---------- */
+.cols { display: grid; grid-template-columns: minmax(0, 420px) minmax(0, 1fr); gap: 24px; align-items: start; }
+.stack { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+@media (max-width: 860px) { .cols { grid-template-columns: minmax(0, 1fr); } }
+
+/* ---------- controls ---------- */
+.field { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; align-items: baseline; }
+.field + .field { margin-top: 16px; }
+.field label { font-weight: 600; }
+.field output { font-family: var(--font-display); font-size: 12px; font-variant-numeric: tabular-nums; }
+.field input[type=range], .field .money { grid-column: 1 / -1; }
+input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 28px; margin: 0; background: transparent; cursor: pointer; }
+input[type=range]::-webkit-slider-runnable-track { height: 12px; background: var(--paper-2); border: var(--px) solid var(--ink); }
+input[type=range]::-moz-range-track { height: 4px; background: var(--paper-2); border: var(--px) solid var(--ink); }
+input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 28px; margin-top: -12px; background: var(--gold); border: var(--px) solid var(--ink); border-radius: 0; box-shadow: 3px 3px 0 rgba(0,0,0,.35); }
+input[type=range]::-moz-range-thumb { width: 12px; height: 20px; background: var(--gold); border: var(--px) solid var(--ink); border-radius: 0; }
+.money { display: flex; align-items: stretch; border: var(--px) solid var(--ink); background: #fffbe8; }
+.money span { display: grid; place-items: center; padding: 0 10px; background: var(--bill); color: var(--ink); font-family: var(--font-display); font-size: 12px; border-right: var(--px) solid var(--ink); }
+.money input { width: 100%; min-width: 0; border: 0; background: transparent; color: var(--ink); font: 600 20px var(--font-body); padding: 6px 10px; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: var(--px) solid var(--alarm); outline-offset: 2px; }
+.check { display: flex; gap: 12px; align-items: flex-start; margin-top: 18px; cursor: pointer; }
+.check input { appearance: none; -webkit-appearance: none; width: 28px; height: 28px; flex: none; margin: 0; border: var(--px) solid var(--ink); background: #fffbe8; cursor: pointer; }
+.check input:checked { background: var(--bill) linear-gradient(var(--ink), var(--ink)) center / 8px 8px no-repeat; }
+.check b { display: block; }
+
+/* lifestyle */
+.tiers { display: flex; flex-wrap: wrap; gap: 10px 8px; }
+.tier { flex: 1 1 auto; white-space: nowrap; }
+.tier { font: inherit; color: var(--ink); background: #fffbe8; border: var(--px) solid var(--ink); padding: 10px 10px 8px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 6px; box-shadow: 4px 4px 0 var(--ink); min-width: 0; }
+.tier:hover { background: var(--paper-2); }
+.tier[aria-pressed=true] { background: var(--gold); box-shadow: none; transform: translate(4px, 4px); }
+.tier .coins { display: flex; flex-wrap: wrap; justify-content: center; gap: 1px; min-height: 16px; }
+.tier .coins .coin { width: 12px; height: 12px; }
+.tier strong { font-size: 14px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+.total { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 18px 0 14px; padding: 10px 12px; background: var(--ink); color: var(--gold); }
+.total b { font-family: var(--font-display); font-weight: 400; font-size: 14px; font-variant-numeric: tabular-nums; }
+.cats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.cats label { display: block; font-size: 15px; font-weight: 600; margin-bottom: 3px; }
+.cats .money span { padding: 0 6px; font-size: 10px; }
+.cats .money input { font-size: 18px; padding: 4px 6px; }
+
+/* ---------- stats ---------- */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 24px; }
+.stat h2 { margin-bottom: 10px; }
+.stat .num { font-family: var(--font-display); font-size: clamp(16px, 2.2vw, 22px); line-height: 1.4; margin: 0 0 8px; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+.meter { display: grid; grid-template-columns: repeat(20, 1fr); gap: 2px; margin: 0 0 8px; padding: var(--px); background: var(--ink); }
+.meter i { height: 18px; background: var(--vault-2); }
+.meter i.on { background: var(--gold); }
+
+/* ---------- chart ---------- */
+.vault { background: var(--ink); color: var(--paper); border-color: var(--gold-deep); }
+.vault h2 { color: var(--gold); }
+.plot { position: relative; height: 300px; display: flex; align-items: flex-end; gap: 2px; padding: 0 2px; border-bottom: var(--px) solid var(--paper); border-left: var(--px) solid var(--paper);
+  background: linear-gradient(var(--vault-2) 2px, transparent 2px) 0 0 / 100% 25%; touch-action: pan-y; }
+.plot.dense { gap: 1px; }
+.bar { flex: 1 1 0; min-width: 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; }
+.bar i { display: block; }
+.bar .int { background: repeating-linear-gradient(to top, var(--bill) 0 6px, var(--bill-deep) 6px 8px); }
+.bar .put { background: repeating-linear-gradient(to top, var(--gold) 0 6px, var(--gold-deep) 6px 8px); }
+.bar.sel { outline: 2px solid var(--paper); outline-offset: 0; }
+.goal { position: absolute; left: 0; right: 0; height: 0; border-top: var(--px) dashed var(--alarm); pointer-events: none; }
+.goal span { position: absolute; left: 8px; bottom: 6px; background: var(--alarm); color: var(--paper); font-family: var(--font-display); font-size: 10px; line-height: 1.6; padding: 4px 8px; white-space: nowrap; }
+.ages { position: relative; height: 26px; margin: 6px 0 0 var(--px); font-size: 15px; font-variant-numeric: tabular-nums; }
+.ages span { position: absolute; top: 0; transform: translateX(-50%); white-space: nowrap; }
+.ages span:first-child { transform: none; }
+.ages span:last-child { transform: translateX(-100%); }
+.readout { margin: 10px 0 0; padding: 10px 12px; background: var(--vault); border: 2px solid var(--vault-2); min-height: 3.4em; font-variant-numeric: tabular-nums; }
+.readout b { color: var(--gold); }
+.vault .legend { margin-top: 12px; }
+.vault .sw { border-color: var(--paper); }
+
+footer { font-size: 15px; max-width: 75ch; opacity: .85; }
+footer p { margin: 0 0 6px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <span class="coin xl" aria-hidden="true"></span>
+  <div>
+    <h1>Live on the interest</h1>
+    <p>Financially free means your money sits in the bank and the interest alone pays for your life. Set the age you want that by and see what you need to earn until then.</p>
+  </div>
+</header>
+
+<section class="card answer" id="answer" aria-live="polite">
+  <p class="lead" id="outLead"></p>
+  <p class="big"><b id="outBig"></b><span id="outUnit"></span></p>
+  <p class="sub" id="outSub"></p>
+  <div class="split" id="split" role="img" aria-label="How each month's pay is split">
+    <i class="s-live" id="segLive"></i><i class="s-save" id="segSave"></i><i class="s-tax" id="segTax"></i>
+  </div>
+  <ul class="legend" id="splitLegend">
+    <li><span class="sw s-live"></span>Living now <span id="legLive"></span></li>
+    <li><span class="sw s-save"></span>Into the bank <span id="legSave"></span></li>
+    <li><span class="sw s-tax"></span>Income tax <span id="legTax"></span></li>
+  </ul>
+</section>
+
+<div class="cols">
+
+  <div class="stack">
+    <section class="card">
+      <h2>1. You</h2>
+      <div class="field">
+        <label for="ageNow">Your age now</label><output id="ageNowOut" for="ageNow"></output>
+        <input type="range" id="ageNow" min="16" max="79" step="1" value="28">
+      </div>
+      <div class="field">
+        <label for="ageFree">Free by age</label><output id="ageFreeOut" for="ageFree"></output>
+        <input type="range" id="ageFree" min="17" max="80" step="1" value="50">
+      </div>
+      <div class="field">
+        <label for="savings">In the bank today</label><span></span>
+        <div class="money"><span>$</span><input type="number" id="savings" min="0" step="1000" value="20000" inputmode="numeric"></div>
+      </div>
+      <div class="field">
+        <label for="tax">Income tax on your pay</label><output id="taxOut" for="tax"></output>
+        <input type="range" id="tax" min="0" max="50" step="1" value="20">
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2. The bank</h2>
+      <div class="field">
+        <label for="rate">Interest on deposits, per year</label><output id="rateOut" for="rate"></output>
+        <input type="range" id="rate" min="0.5" max="10" step="0.1" value="4">
+      </div>
+      <div class="field">
+        <label for="inflation">Prices rise, per year</label><output id="inflationOut" for="inflation"></output>
+        <input type="range" id="inflation" min="0" max="8" step="0.1" value="2.5">
+      </div>
+      <label class="check" for="protect">
+        <input type="checkbox" id="protect">
+        <span><b>Stay free as prices keep rising</b><span class="hint">Leave part of the interest in the bank each year so your income keeps up with prices after you stop working. Needs a much bigger deposit.</span></span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>3. Your lifestyle</h2>
+      <div class="tiers" id="tiers"></div>
+      <div class="total"><span id="tierName"></span><b id="spendOut"></b></div>
+      <div class="cats" id="cats"></div>
+      <p class="hint" style="margin-top:14px">Monthly amounts in today's prices. The presets are example budgets; type your own numbers in any box.</p>
+    </section>
+  </div>
+
+  <div class="stack">
+    <div class="stats">
+      <section class="card stat">
+        <h2>Deposit you need</h2>
+        <p class="num" id="outTarget"></p>
+        <p class="hint" id="outTargetNote"></p>
+      </section>
+      <section class="card stat">
+        <h2>Interest paycheck</h2>
+        <p class="num" id="outPay"></p>
+        <p class="hint" id="outPayNote"></p>
+      </section>
+      <section class="card stat">
+        <h2>Progress today</h2>
+        <p class="num" id="outPct"></p>
+        <div class="meter" id="meter" aria-hidden="true"></div>
+        <p class="hint" id="outPctNote"></p>
+      </section>
+    </div>
+
+    <section class="card vault">
+      <h2>Your vault, year by year</h2>
+      <div class="plot" id="plot" tabindex="0" role="group" aria-label="Deposit by age. Use the left and right arrow keys to read each year."></div>
+      <div class="ages" id="ages" aria-hidden="true"></div>
+      <p class="readout" id="readout" aria-live="polite"></p>
+      <ul class="legend">
+        <li><span class="sw" style="background:var(--gold)"></span>Money you put in</li>
+        <li><span class="sw" style="background:var(--bill)"></span>Interest the bank added</li>
+        <li><span class="sw" style="background:var(--alarm)"></span>Freedom line</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<footer>
+  <p>How it is worked out: living costs grow with prices until your free-by age. The deposit you need is one year of those costs divided by the interest rate. Monthly saving is what reaches that deposit in time, with interest added monthly. Pay before tax = (living + saving) / (1 - tax rate).</p>
+  <p>A simple model with one fixed interest rate, no tax on interest and a steady monthly saving. It is an illustration, not financial advice.</p>
+</footer>
+</div>
+
+<script>
+// ---------- pixel coin, drawn from a map ----------
+(function () {
+  const map = ["..oooo..", ".oyyyyo.", "oywyyydo", "oywyoydo", "oyyyoydo", "oyyyyydo", ".oddddo.", "..oooo.."];
+  const col = { o: "#10231a", y: "#f5c542", w: "#fff3b0", d: "#c58a17" };
+  let r = "";
+  map.forEach((row, y) => [...row].forEach((c, x) => { if (col[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`; }));
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${r}</svg>`;
+  document.documentElement.style.setProperty("--coin", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+})();
+
+// ---------- data ----------
+const CATS = [
+  ["food", "Healthy food"], ["clothes", "Clothes"], ["bags", "Bags"], ["daily", "Daily supplies"],
+  ["home", "Home and bills"], ["move", "Getting around"], ["health", "Health and care"], ["fun", "Fun and travel"]
+];
+const TIERS = [
+  { name: "Just enough", v: [350, 40, 10, 60, 900, 120, 150, 60] },
+  { name: "Comfortable", v: [550, 120, 40, 100, 1500, 300, 300, 300] },
+  { name: "Well-off",    v: [800, 300, 150, 160, 2600, 600, 500, 800] },
+  { name: "Rich",        v: [1300, 900, 600, 260, 5000, 1200, 900, 2500] },
+  { name: "Luxury",      v: [2500, 3000, 2500, 500, 12000, 3000, 2000, 8000] }
+];
+const START_TIER = 1;
+
+// ---------- the model (pure) ----------
+function plan(a) {
+  const years = Math.max(0, a.ageFree - a.ageNow), N = years * 12;
+  const r = a.rate / 100, inf = a.inflation / 100, tax = Math.min(a.tax, 95) / 100;
+  const spendThen = a.spend * Math.pow(1 + inf, years);      // monthly cost at the free-by age
+  const payRate = a.protect ? r - inf : r;                    // share of the deposit you may spend each year
+  const out = { years, spend: a.spend, spendThen, payRate, possible: payRate > 0 };
+  if (!out.possible) return out;
+  const target = spendThen * 12 / payRate;
+  const m = r / 12, g = Math.pow(1 + m, N);
+  let save = N > 0 ? (target - a.savings * g) * m / (g - 1) : 0;
+  out.ahead = a.savings * g >= target;
+  save = Math.max(0, save);
+  const takeHome = a.spend + save, gross = takeHome / (1 - tax);
+  const series = [];
+  for (let y = 0; y <= years; y++) {
+    const gy = Math.pow(1 + m, y * 12);
+    const bal = a.savings * gy + save * (gy - 1) / m, put = a.savings + save * 12 * y;
+    series.push({ age: a.ageNow + y, bal, put: Math.min(put, bal), int: Math.max(0, bal - put) });
+  }
+  return Object.assign(out, { target, save, takeHome, gross, taxAmt: gross - takeHome, series,
+    interestMonthly: target * r / 12, pct: target > 0 ? a.savings / target : 1 });
+}
+
+// ---------- helpers ----------
+const $ = id => document.getElementById(id);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) && v > 0 ? v : 0; };
+const money = n => "$" + Math.round(n).toLocaleString("en-US");
+function short(n) {
+  if (n >= 1e9) return "$" + (n / 1e9).toFixed(2) + "B";
+  if (n >= 1e6) return "$" + (n / 1e6).toFixed(2) + "M";
+  if (n >= 1e4) return "$" + Math.round(n / 1e3) + "K";
+  return money(n);
+}
+
+// ---------- build controls ----------
+$("cats").innerHTML = CATS.map(([k, label], i) =>
+  `<div><label for="c_${k}">${label}</label><div class="money"><span>$</span><input type="number" id="c_${k}" min="0" step="10" value="${TIERS[START_TIER].v[i]}" inputmode="numeric"></div></div>`).join("");
+$("tiers").innerHTML = TIERS.map((t, i) =>
+  `<button type="button" class="tier" data-tier="${i}" aria-pressed="false"><span class="coins" aria-hidden="true">${'<span class="coin"></span>'.repeat(i + 1)}</span><strong>${t.name}</strong></button>`).join("");
+$("meter").innerHTML = "<i></i>".repeat(20);
+
+$("tiers").addEventListener("click", e => {
+  const b = e.target.closest(".tier"); if (!b) return;
+  TIERS[+b.dataset.tier].v.forEach((v, i) => {
+    const el = $("c_" + CATS[i][0]);
+    if (el.value !== String(v)) { el.value = v; el.dispatchEvent(new Event("input", { bubbles: true })); }
+  });
+  render();
+});
+
+// keep "free by" later than "now"
+$("ageNow").addEventListener("input", () => { if (+$("ageNow").value >= +$("ageFree").value) $("ageFree").value = +$("ageNow").value + 1; });
+$("ageFree").addEventListener("input", () => { if (+$("ageFree").value <= +$("ageNow").value) $("ageNow").value = +$("ageFree").value - 1; });
+document.addEventListener("input", render);
+
+// ---------- chart ----------
+let current = null, sel = -1;
+function drawChart(p) {
+  const plot = $("plot"), s = p.series, top = Math.max(p.target, s[s.length - 1].bal) * 1.14;
+  plot.classList.toggle("dense", s.length > 36);
+  plot.innerHTML = s.map((d, i) =>
+    `<div class="bar" data-i="${i}"><i class="int" style="height:${(d.int / top * 100).toFixed(2)}%"></i><i class="put" style="height:${(d.put / top * 100).toFixed(2)}%"></i></div>`).join("") +
+    `<div class="goal" style="bottom:${(p.target / top * 100).toFixed(2)}%"><span>FREEDOM LINE ${short(p.target)}</span></div>`;
+  const n = s.length - 1, step = [1, 2, 5, 10].find(k => n / k <= 8) || 10;
+  let labels = "";
+  s.forEach((d, i) => {
+    const edge = i === 0 || i === n;
+    const mid = d.age % step === 0 && i >= Math.max(1, step * .7) && n - i >= Math.max(1, step * .7);
+    if (edge || mid) labels += `<span style="left:${n ? ((i + .5) / (n + 1) * 100).toFixed(2) : 50}%">${edge && n > 3 ? "age " : ""}${d.age}</span>`;
+  });
+  $("ages").innerHTML = labels;
+  select(n);
+}
+function select(i) {
+  if (!current || !current.possible) return;
+  const s = current.series; i = Math.max(0, Math.min(s.length - 1, i)); sel = i;
+  $("plot").querySelectorAll(".bar").forEach((b, k) => b.classList.toggle("sel", k === i));
+  const d = s[i], last = i === s.length - 1;
+  $("readout").innerHTML = `<b>Age ${d.age}:</b> ${money(d.bal)} in the bank. You put in ${money(d.put)} and the bank added ${money(d.int)} in interest.` +
+    (last ? ` From here the interest is ${money(current.interestMonthly)} a month.` : "");
+}
+function pick(e) { const b = document.elementFromPoint(e.clientX, e.clientY); const bar = b && b.closest(".bar"); if (bar) select(+bar.dataset.i); }
+$("plot").addEventListener("pointermove", pick);
+$("plot").addEventListener("pointerdown", pick);
+$("plot").addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") { select(sel - 1); e.preventDefault(); }
+  if (e.key === "ArrowRight") { select(sel + 1); e.preventDefault(); }
+});
+
+// ---------- render ----------
+function render() {
+  const vals = CATS.map(([k]) => num("c_" + k)), spend = vals.reduce((x, y) => x + y, 0);
+  const a = { ageNow: +$("ageNow").value, ageFree: +$("ageFree").value, savings: num("savings"), rate: +$("rate").value,
+    inflation: +$("inflation").value, tax: +$("tax").value, protect: $("protect").checked, spend };
+  const p = current = plan(a);
+
+  $("ageNowOut").textContent = a.ageNow; $("ageFreeOut").textContent = a.ageFree;
+  $("rateOut").textContent = a.rate.toFixed(1) + "%"; $("inflationOut").textContent = a.inflation.toFixed(1) + "%"; $("taxOut").textContent = a.tax + "%";
+  const tier = TIERS.findIndex(t => t.v.every((v, i) => v === vals[i]));
+  document.querySelectorAll(".tier").forEach((b, i) => b.setAttribute("aria-pressed", i === tier));
+  $("tierName").textContent = tier >= 0 ? TIERS[tier].name + " lifestyle" : "Your own lifestyle";
+  $("spendOut").textContent = money(spend) + " / month";
+
+  const ans = $("answer"), yrs = p.years + (p.years === 1 ? " year" : " years");
+  ans.classList.toggle("bad", !p.possible);
+  $("split").hidden = $("splitLegend").hidden = !p.possible;
+  if (!p.possible) {
+    $("outLead").textContent = "This plan cannot work yet";
+    $("outBig").textContent = "Interest is not above rising prices";
+    $("outUnit").textContent = "";
+    $("outSub").textContent = `At ${a.rate.toFixed(1)}% interest and ${a.inflation.toFixed(1)}% rising prices, no deposit can keep up with prices forever. Find a higher interest rate, or switch off "Stay free as prices keep rising".`;
+    ["outTarget", "outPay", "outPct"].forEach(id => $(id).textContent = "No amount");
+    ["outTargetNote", "outPayNote", "outPctNote", "ages", "plot"].forEach(id => $(id).textContent = "");
+    $("readout").textContent = "Nothing to chart until the interest rate is above rising prices.";
+    $("meter").querySelectorAll("i").forEach(c => c.className = "");
+    return;
+  }
+  $("outLead").textContent = `To live on bank interest alone from age ${a.ageFree}, earn`;
+  $("outBig").textContent = money(p.gross);
+  $("outUnit").textContent = a.tax > 0 ? "a month, before tax" : "a month";
+  $("outSub").textContent = p.ahead
+    ? `Your ${money(a.savings)} already grows past the deposit you need by age ${a.ageFree} with no more saving. You only need to cover ${money(spend)} a month of living costs until then.`
+    : `${a.tax > 0 ? "That is " + money(p.takeHome) + " after tax: " : "That is "}${money(spend)} to live on now, plus ${money(p.save)} into the bank every month for ${yrs}.`;
+  $("segLive").style.flexGrow = spend; $("segSave").style.flexGrow = p.save; $("segTax").style.flexGrow = p.taxAmt;
+  $("legLive").textContent = money(spend); $("legSave").textContent = money(p.save); $("legTax").textContent = money(p.taxAmt);
+
+  $("outTarget").textContent = money(p.target);
+  $("outTargetNote").textContent = `In the bank by age ${a.ageFree}. That is ${Math.round(1 / p.payRate)} times one year of living costs at that age.`;
+  $("outPay").textContent = money(p.interestMonthly) + " / mo";
+  $("outPayNote").textContent = a.protect
+    ? `Interest at age ${a.ageFree}. You spend ${money(p.spendThen)} and leave the rest in so the deposit grows with prices.`
+    : `Interest at age ${a.ageFree}. It buys what ${money(spend)} buys today, after ${yrs} of rising prices.`;
+  const pct = Math.min(1, p.pct);
+  $("outPct").textContent = (pct * 100 >= 10 || pct === 0 ? Math.round(pct * 100) : (pct * 100).toFixed(1)) + "%";
+  $("meter").querySelectorAll("i").forEach((c, i) => c.className = i < Math.round(pct * 20) || (i === 0 && pct > 0) ? "on" : "");
+  $("outPctNote").textContent = `${money(a.savings)} of ${short(p.target)} saved. ${p.ahead ? "Interest does the rest." : money(Math.max(0, p.target - a.savings)) + " to go."}`;
+  drawChart(p);
+}
+render();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
