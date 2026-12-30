@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live on the interest</title>
+<title>Financial freedom calculator</title>
 <meta name="claude:search" content="A pixel-art financial freedom calculator. Set your age, the age you want to be free, your bank interest rate and a lifestyle from just enough to luxury, and it shows how much you need to earn each month so that bank interest alone pays for your living costs. An optional kids section adds the cost of raising children. Retro 8-bit money look in green and gold with a coin-stack chart of the deposit growing by age. Also known as a FIRE calculator or retirement savings calculator.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -48,7 +48,7 @@ body {
 /* ---------- header ---------- */
 header { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
 .coin { display: inline-block; width: 16px; height: 16px; background: var(--coin) center / 100% 100% no-repeat; image-rendering: pixelated; flex: none; }
-.coin.xl { width: 56px; height: 56px; animation: bob 1.2s steps(2) infinite; }
+.coin.xl { width: 64px; height: 64px; background-image: var(--cash); animation: bob 1.2s steps(2) infinite; }
 @keyframes bob { 50% { transform: translateY(-4px); } }
 @media (prefers-reduced-motion: reduce) { .coin.xl { animation: none; } }
 h1 { font-family: var(--font-display); font-size: clamp(18px, 3.6vw, 30px); line-height: 1.4; margin: 0; color: var(--gold); text-shadow: 4px 4px 0 var(--ink); text-wrap: balance; }
@@ -180,7 +180,7 @@ footer p { margin: 0 0 6px; }
 <header>
   <span class="coin xl" aria-hidden="true"></span>
   <div>
-    <h1>Live on the interest</h1>
+    <h1>Financial freedom calculator</h1>
     <p>Financially free means your money sits in the bank and the interest alone pays for your life. Set the age you want that by and see what you need to earn until then.</p>
   </div>
 </header>
@@ -205,16 +205,16 @@ footer p { margin: 0 0 6px; }
     <section class="card">
       <h2>1. You</h2>
       <div class="field">
-        <label for="ageNow">Your age now</label><output id="ageNowOut" for="ageNow"></output>
-        <input type="range" id="ageNow" min="16" max="79" step="1" value="28">
+        <label for="ageNow">Age you start earning</label><output id="ageNowOut" for="ageNow"></output>
+        <input type="range" id="ageNow" min="16" max="79" step="1" value="29">
       </div>
       <div class="field">
         <label for="ageFree">Free by age</label><output id="ageFreeOut" for="ageFree"></output>
-        <input type="range" id="ageFree" min="17" max="80" step="1" value="50">
+        <input type="range" id="ageFree" min="17" max="80" step="1" value="35">
       </div>
       <div class="field">
-        <label for="savings">In the bank today</label><span></span>
-        <div class="money"><span>$</span><input type="number" id="savings" min="0" step="1000" value="20000" inputmode="numeric"></div>
+        <label for="savings">In the bank at the age you start earning</label><span></span>
+        <div class="money"><span>$</span><input type="number" id="savings" min="0" step="1000" value="0" inputmode="numeric"></div>
       </div>
       <div class="field">
         <label for="taxMode">Tax on your pay</label><output id="taxOut"></output>
@@ -225,7 +225,7 @@ footer p { margin: 0 0 6px; }
       </div>
       <div id="taxUs">
         <div class="pair">
-          <div><label for="zip">ZIP code</label><div class="money"><input type="text" id="zip" inputmode="numeric" maxlength="5" placeholder="e.g. 90210" autocomplete="off"></div></div>
+          <div><label for="zip">ZIP code</label><div class="money"><input type="text" id="zip" inputmode="numeric" maxlength="5" value="61820" placeholder="e.g. 90210" autocomplete="off"></div></div>
           <div><label for="state">State</label><select id="state" class="sel"></select></div>
         </div>
         <p class="hint" id="taxNote"></p>
@@ -241,34 +241,56 @@ footer p { margin: 0 0 6px; }
       <h2>2. The bank</h2>
       <div class="field">
         <label for="rate">Bank interest rate, per year</label><output id="rateOut" for="rate"></output>
-        <input type="range" id="rate" min="0.5" max="10" step="0.1" value="4">
+        <input type="range" id="rate" min="0.5" max="10" step="0.1" value="4.5">
       </div>
       <div class="field">
         <label for="inflation">Inflation, per year</label><output id="inflationOut" for="inflation"></output>
-        <input type="range" id="inflation" min="0" max="8" step="0.1" value="2.5">
+        <input type="range" id="inflation" min="0" max="8" step="0.1" value="2">
         <p class="hint" style="grid-column:1/-1" id="inflationHint"></p>
       </div>
       <label class="check" for="protect">
         <input type="checkbox" id="protect">
-        <span><b>Keep affording the same life as things get more expensive</b><span class="hint">Things cost more every year.</span></span>
+        <span><b>Also count inflation after I am free</b><span class="hint" id="protectHint"></span></span>
       </label>
+    </section>
+
+    <section class="card">
+      <h2>3. House</h2>
+      <label class="check" for="house">
+        <input type="checkbox" id="house" checked>
+        <span><b>I plan to buy a house</b></span>
+      </label>
+      <div id="houseMore">
+        <div class="field" style="margin-top:16px">
+          <label for="houseAge">Your age when you buy the house</label><output id="houseAgeOut" for="houseAge"></output>
+          <input type="range" id="houseAge" min="17" max="80" step="1" value="35">
+        </div>
+        <div class="field">
+          <label for="housePrice">How much you want to pay for the house, in today's price</label><span></span>
+          <div class="money"><span>$</span><input type="number" id="housePrice" min="0" step="5000" value="400000" inputmode="numeric"></div>
+        </div>
+        <p class="hint" id="houseInfl" style="margin-top:12px"></p>
+        <div class="stub" id="houseStubBox" aria-live="polite"><h3 id="houseStubTitle"></h3><dl id="houseStub"></dl></div>
+      </div>
+      <p class="hint" id="houseNote" style="margin-top:14px"></p>
     </section>
 
     </div>
   <div class="stack">
     <section class="card">
-      <h2>3. Your lifestyle</h2>
+      <h2>4. Your lifestyle</h2>
       <div class="tiers" id="tiers"></div>
       <div class="total"><span id="tierName"></span><b id="spendOut"></b></div>
       <div class="cats" id="cats"></div>
-      <p class="hint" style="margin-top:14px">The presets are example budgets; type your own numbers in any box.</p>
+      <p class="hint" style="margin-top:14px">The presets are example budgets; type your own numbers in any box.<br>* Rent stops counting after buying the house.</p>
+      <p class="hint" id="lifeNote" style="margin-top:8px"></p>
     </section>
 
     <section class="card">
-      <h2>4. Kids</h2>
+      <h2>5. Kids</h2>
       <div class="field">
         <label for="kids">How many kids you plan to raise</label><output id="kidsOut" for="kids"></output>
-        <input type="range" id="kids" min="0" max="5" step="1" value="0">
+        <input type="range" id="kids" min="0" max="5" step="1" value="1">
       </div>
       <div id="kidMore">
         <div class="field" style="margin-top:16px">
@@ -277,23 +299,23 @@ footer p { margin: 0 0 6px; }
         </div>
         <div class="field">
           <label for="kidCost">Cost per kid on daily life, per month</label><span></span>
-          <div class="money"><span>$</span><input type="number" id="kidCost" min="0" step="50" value="1500" inputmode="numeric"></div>
+          <div class="money"><span>$</span><input type="number" id="kidCost" min="0" step="50" value="10000" inputmode="numeric"></div>
         </div>
         <div class="field">
-          <label for="kidYears">Years you pay for each kid on daily life</label><output id="kidYearsOut" for="kidYears"></output>
+          <label for="kidYears">Support your kid on daily life until they are age</label><output id="kidYearsOut" for="kidYears"></output>
           <input type="range" id="kidYears" min="1" max="26" step="1" value="18">
         </div>
         <div class="field">
+          <label for="kidTuition">Tuition per kid, per year</label><span></span>
+          <div class="money"><span>$</span><input type="number" id="kidTuition" min="0" step="1000" value="40000" inputmode="numeric"></div>
+        </div>
+        <div class="field">
           <label for="kidSchoolAge">Kid's age when school starts</label><output id="kidSchoolAgeOut" for="kidSchoolAge"></output>
-          <input type="range" id="kidSchoolAge" min="2" max="29" step="1" value="18">
+          <input type="range" id="kidSchoolAge" min="2" max="29" step="1" value="15">
         </div>
         <div class="field">
           <label for="kidSchoolEnd">Kid's age when school ends</label><output id="kidSchoolEndOut" for="kidSchoolEnd"></output>
           <input type="range" id="kidSchoolEnd" min="3" max="30" step="1" value="22">
-        </div>
-        <div class="field">
-          <label for="kidTuition">Tuition per kid, per year</label><span></span>
-          <div class="money"><span>$</span><input type="number" id="kidTuition" min="0" step="1000" value="20000" inputmode="numeric"></div>
         </div>
       </div>
       <p class="hint" id="kidNote" style="margin-top:14px"></p>
@@ -309,7 +331,7 @@ footer p { margin: 0 0 6px; }
         <p class="hint" id="outTargetNote"></p>
       </section>
       <section class="card stat">
-        <h2>Progress today</h2>
+        <h2>Progress at the start</h2>
         <p class="num" id="outPct"></p>
         <div class="meter" id="meter" aria-hidden="true"></div>
         <p class="hint" id="outPctNote"></p>
@@ -330,36 +352,42 @@ footer p { margin: 0 0 6px; }
   </div>
 
 <footer>
-  <p>How it is worked out: living costs grow with inflation until your free-by age. The deposit you need is one year of those costs divided by the interest rate. Monthly saving is what reaches that deposit in time, with interest added monthly. Kid costs and tuition are added up month by month with inflation, then spread evenly over your working years at the bank interest rate. Pay before tax is the pay that leaves living + kids + saving after tax.</p>
+  <p>How it is worked out: living costs grow with inflation until your free-by age. The deposit you need is one year of those costs divided by the interest rate. With "Also count inflation after I am free" ticked, it is divided by the interest rate minus inflation instead, so the part of the interest you do not spend keeps the deposit growing with prices. Monthly saving is what reaches that deposit in time, with interest added monthly. Kid costs and tuition are added up month by month with inflation, then spread evenly over your working years at the bank interest rate. The house price grows with inflation until the age you buy, and is paid in full out of the bank at that age; the monthly saving is set so the bank holds enough for the house then and still reaches the deposit in time. With a house in the plan, rent stops counting from the age you buy: the deposit covers a life without rent, and the pay needed drops by the rent after you buy. Pay before tax is the pay that leaves living + kids + saving after tax.</p>
   <p>US tax is for a single filer on wages with the standard deduction, using 2026 rules: federal income tax, Social Security and Medicare, and your state's income tax (state brackets from the Tax Foundation 2026 table). City and county taxes, credits, phase-outs and other deductions are left out, so treat it as an estimate.</p>
   <p>A simple model with one fixed interest rate, no tax on interest and a steady monthly saving. It is an illustration, not financial advice.</p>
+  <p>This website is built by Lily and Claude together.</p>
 </footer>
 </div>
 
 <script>
-// ---------- pixel coin, drawn from a map ----------
+// ---------- pixel coins, drawn from maps: a small plain coin and a big dollar coin for the header ----------
 (function () {
-  const map = ["..oooo..", ".oyyyyo.", "oywyyydo", "oywyoydo", "oyyyoydo", "oyyyyydo", ".oddddo.", "..oooo.."];
   const col = { o: "#10231a", y: "#f5c542", w: "#fff3b0", d: "#c58a17" };
-  let r = "";
-  map.forEach((row, y) => [...row].forEach((c, x) => { if (col[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`; }));
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 8" shape-rendering="crispEdges">${r}</svg>`;
-  document.documentElement.style.setProperty("--coin", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  const draw = (name, map) => {
+    let r = "";
+    map.forEach((row, y) => [...row].forEach((c, x) => { if (col[c]) r += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col[c]}"/>`; }));
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${map[0].length} ${map.length}" shape-rendering="crispEdges">${r}</svg>`;
+    document.documentElement.style.setProperty(name, `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+  };
+  draw("--coin", ["..oooo..", ".oyyyyo.", "oywyyydo", "oywyoydo", "oyyyoydo", "oyyyyydo", ".oddddo.", "..oooo.."]);
+  draw("--cash", ["....oooooooo....", "..ooyyyyyyyyoo..", ".oyyyyyyyyyyyyo.", ".oywyyyyyyyyydo.", "oywyyyyyoyyyyydo", "oywyyyyooooyyydo",
+    "oywyyyoyoyyyyydo", "oyyyyyoyoyyyyydo", "oyyyyyyoooyyyydo", "oyyyyyyyoyoyyydo", "oyyyyyyyoyoyyydo", "oyyyyyooooyyyydo",
+    ".oyyyyyyoyyyydo.", ".oyyyyyyyyyyddo.", "..ooddddddddoo..", "....oooooooo...."]);
 })();
 
 // ---------- data ----------
 const CATS = [
   ["food", "Healthy food"], ["clothes", "Clothes"], ["bags", "Bags"], ["daily", "Daily supplies"],
-  ["home", "Home and bills"], ["move", "Getting around"], ["health", "Health and care"], ["fun", "Fun and travel"]
+  ["rent", "Rent*"], ["home", "Home bills"], ["move", "Getting around"], ["health", "Health and care"], ["fun", "Fun and travel"]
 ];
 const TIERS = [
-  { name: "Just enough", v: [350, 40, 10, 60, 900, 120, 150, 60] },
-  { name: "Comfortable", v: [550, 120, 40, 100, 1500, 300, 300, 300] },
-  { name: "Well-off",    v: [800, 300, 150, 160, 2600, 600, 500, 800] },
-  { name: "Rich",        v: [1300, 900, 600, 260, 5000, 1200, 900, 2500] },
-  { name: "Luxury",      v: [2500, 3000, 2500, 500, 12000, 3000, 2000, 8000] }
+  { name: "Just enough", v: [350, 40, 10, 60, 750, 150, 120, 150, 60] },
+  { name: "Comfortable", v: [550, 120, 40, 100, 1250, 250, 300, 300, 300] },
+  { name: "Well-off",    v: [800, 300, 150, 160, 2200, 400, 600, 500, 800] },
+  { name: "Rich",        v: [1300, 900, 600, 260, 4300, 700, 1200, 900, 2500] },
+  { name: "Luxury",      v: [2500, 3000, 2500, 500, 10500, 1500, 3000, 2000, 8000] }
 ];
-const START_TIER = 1;
+const START_TIER = 3;
 
 // ---------- US tax, 2026, single filer on wages ----------
 const FED = { std: 16100, b: [[0, 10], [12400, 12], [50400, 22], [105700, 24], [201775, 32], [256225, 35], [640600, 37]] };
@@ -444,27 +472,49 @@ function kidPlan(a, m, N) {
 function plan(a) {
   const years = Math.max(0, a.ageFree - a.ageNow), N = years * 12;
   const r = a.rate / 100, inf = a.inflation / 100, tax = Math.min(a.tax, 95) / 100;
-  const spendThen = a.spend * Math.pow(1 + inf, years);      // monthly cost at the free-by age
-  const payRate = a.protect ? r - inf : r;                    // share of the deposit you may spend each year
-  const out = { years, spend: a.spend, spendThen, payRate, possible: payRate > 0 };
+  const houseOn = !!a.house && a.housePrice > 0;
+  const rent = houseOn ? Math.min(a.rent || 0, a.spend) : 0;  // rent stops once the house is bought
+  const spendThen = (a.spend - rent) * Math.pow(1 + inf, years);   // monthly cost at the free-by age, for good (no rent if a house is in the plan)
+  const payRate = a.protect ? r - inf : r;                    // share of the deposit you may spend each year; with protect the rest stays in to keep up with prices
+  const out = { years, spend: a.spend, spendThen, payRate, possible: payRate > 0, protect: !!a.protect, targetPlain: spendThen * 12 / r, targetSafe: r > inf ? spendThen * 12 / (r - inf) : Infinity };
   if (!out.possible) return out;
   const target = spendThen * 12 / payRate;
   const m = r / 12, g = Math.pow(1 + m, N);
-  let save = N > 0 ? (target - a.savings * g) * m / (g - 1) : 0;
-  out.ahead = a.savings * g >= target;
-  save = Math.max(0, save);
+  // house: price in today's money, paid in full out of the bank at the buying age
+  const house = { on: false, cost: 0, T: 0, age: 0, extra: 0, rentExtra: 0, rent, binds: false };
+  if (houseOn) {
+    const hy = Math.max(1, a.houseAge - a.ageNow);
+    house.on = true; house.age = a.ageNow + hy; house.T = hy * 12; house.cost = a.housePrice * Math.pow(1 + inf, hy);
+    if (house.T >= N) house.extra = house.cost / Math.pow(1 + m, house.T - N);   // bought at or after the free-by age: held on top of the deposit
+    const rentThen = rent * Math.pow(1 + inf, years);          // rent still paid between the free-by age and the buying age, also held on top
+    for (let k = 0; k < house.T - N; k++) house.rentExtra += rentThen * (a.protect ? Math.pow(1 + inf, k / 12) : 1) / Math.pow(1 + m, k);
+  }
+  const early = house.on && house.T < N;                       // bought while still saving
+  const need = target + house.extra + house.rentExtra + (early ? house.cost * Math.pow(1 + m, N - house.T) : 0);
+  const s1 = N > 0 ? (need - a.savings * g) * m / (g - 1) : 0; // saving that still reaches the deposit
+  let s2 = 0;                                                  // saving that has the full price in the bank at the buying age
+  if (early) { const gT = Math.pow(1 + m, house.T); s2 = (house.cost - a.savings * gT) * m / (gT - 1); }
+  house.binds = early && s2 > s1 && s2 > 0;
+  house.early = early;
+  out.ahead = Math.max(s1, s2) <= 0;
+  const save = Math.max(0, s1, s2);
   const kid = kidPlan(a, m, N);
   const takeHome = a.spend + save + kid.monthly;
   let gross, parts = null;
   if (a.state) { const G = grossFor(takeHome * 12, a.state); parts = taxOn(G, a.state); gross = G / 12; }
   else gross = takeHome / (1 - tax);
+  let after = null;                                            // pay needed once the house is bought and the rent stops
+  if (early && rent > .5) { const th = takeHome - rent; after = { takeHome: th, gross: a.state ? grossFor(th * 12, a.state) / 12 : th / (1 - tax) }; }
   const series = [];
   for (let y = 0; y <= years; y++) {
-    const gy = Math.pow(1 + m, y * 12);
-    const bal = a.savings * gy + save * (gy - 1) / m, put = a.savings + save * 12 * y;
-    series.push({ age: a.ageNow + y, bal, put: Math.min(put, bal), int: Math.max(0, bal - put) });
+    const n = y * 12, gy = Math.pow(1 + m, n), paid = early && n >= house.T, out$ = paid ? house.cost : 0;
+    const bal = Math.max(0, a.savings * gy + save * (gy - 1) / m - (paid ? house.cost * Math.pow(1 + m, n - house.T) : 0));
+    const putAll = a.savings + save * 12 * y, put = Math.max(0, Math.min(putAll - out$, bal));
+    series.push({ age: a.ageNow + y, bal, put, int: Math.max(0, bal - put), putAll, intAll: Math.max(0, bal + out$ - putAll), paid });
   }
-  return Object.assign(out, { target, save, takeHome, gross, taxAmt: gross - takeHome, parts, kid, series,
+  if (early) { const gT = Math.pow(1 + m, house.T); house.before = a.savings * gT + save * (gT - 1) / m; }   // in the bank at the buying age, before paying
+  else if (house.on) house.before = house.T === N ? a.savings * g + save * (g - 1) / m : house.cost;
+  return Object.assign(out, { target, save, takeHome, gross, taxAmt: gross - takeHome, parts, kid, house, after, series,
     interestMonthly: target * r / 12, pct: target > 0 ? a.savings / target : 1 });
 }
 
@@ -486,7 +536,7 @@ $("tiers").innerHTML = TIERS.map((t, i) =>
   `<button type="button" class="tier" data-tier="${i}" aria-pressed="false"><span class="coins" aria-hidden="true">${'<span class="coin"></span>'.repeat(i + 1)}</span><strong>${t.name}</strong></button>`).join("");
 $("meter").innerHTML = "<i></i>".repeat(20);
 $("state").innerHTML = Object.keys(STATES).sort((x, y) => STATES[x][0].localeCompare(STATES[y][0]))
-  .map(k => `<option value="${k}"${k === "CA" ? " selected" : ""}>${STATES[k][0]}</option>`).join("");
+  .map(k => `<option value="${k}"${k === "IL" ? " selected" : ""}>${STATES[k][0]}</option>`).join("");
 $("zip").addEventListener("input", () => {
   const st = zipState($("zip").value);
   if (st && $("state").value !== st) { $("state").value = st; $("state").dispatchEvent(new Event("input", { bubbles: true })); }
@@ -506,13 +556,16 @@ $("kidSchoolAge").addEventListener("input", () => { if (+$("kidSchoolAge").value
 $("kidSchoolEnd").addEventListener("input", () => { if (+$("kidSchoolEnd").value <= +$("kidSchoolAge").value) $("kidSchoolAge").value = +$("kidSchoolEnd").value - 1; });
 // keep "free by" later than "now"
 $("ageNow").addEventListener("input", () => { if (+$("ageNow").value >= +$("ageFree").value) $("ageFree").value = +$("ageNow").value + 1; });
+// keep the house later than the age you start earning
+const houseLater = () => { if (+$("houseAge").value <= +$("ageNow").value) $("houseAge").value = +$("ageNow").value + 1; };
+$("ageNow").addEventListener("input", houseLater); $("houseAge").addEventListener("input", houseLater);
 $("ageFree").addEventListener("input", () => { if (+$("ageFree").value <= +$("ageNow").value) $("ageNow").value = +$("ageFree").value - 1; });
 document.addEventListener("input", render);
 
 // ---------- chart ----------
 let current = null, sel = -1;
 function drawChart(p) {
-  const plot = $("plot"), s = p.series, top = Math.max(p.target, s[s.length - 1].bal) * 1.14;
+  const plot = $("plot"), s = p.series, top = Math.max(p.target, ...s.map(d => d.bal)) * 1.14;
   plot.classList.toggle("dense", s.length > 36);
   plot.innerHTML = s.map((d, i) =>
     `<div class="bar" data-i="${i}"><i class="int" style="height:${(d.int / top * 100).toFixed(2)}%"></i><i class="put" style="height:${(d.put / top * 100).toFixed(2)}%"></i></div>`).join("") +
@@ -531,9 +584,10 @@ function select(i) {
   if (!current || !current.possible) return;
   const s = current.series; i = Math.max(0, Math.min(s.length - 1, i)); sel = i;
   $("plot").querySelectorAll(".bar").forEach((b, k) => b.classList.toggle("sel", k === i));
-  const d = s[i], last = i === s.length - 1;
-  $("readout").innerHTML = `<b>Age ${d.age}:</b> ${money(d.bal)} in the bank. You put in ${money(d.put)} and the bank added ${money(d.int)} in interest.` +
-    (last ? ` From here the interest is ${money(current.interestMonthly)} a month.` : "");
+  const d = s[i], last = i === s.length - 1, h = current.house;
+  $("readout").innerHTML = `<b>Age ${d.age}:</b> ${money(d.bal)} in the bank${d.paid ? `, after paying ${money(h.cost)} for the house${d.age === h.age ? "" : " at age " + h.age}` : ""}. You put in ${money(d.putAll)} and the bank added ${money(d.intAll)} in interest.` +
+    (last ? ` From here the interest is ${money(current.interestMonthly)} a month${current.protect ? `: ${money(current.spendThen)} to live on, and the rest stays in the bank so the deposit keeps up with prices` : ""}.` : "") +
+    (last && h.extra > .5 ? ` ${money(h.extra + h.rentExtra)} of it is set aside for the house at age ${h.age}${h.rentExtra > .5 ? " and the rent until then" : ""}.` : "");
 }
 function pick(e) { const b = document.elementFromPoint(e.clientX, e.clientY); const bar = b && b.closest(".bar"); if (bar) select(+bar.dataset.i); }
 $("plot").addEventListener("pointermove", pick);
@@ -548,16 +602,21 @@ function render() {
   const vals = CATS.map(([k]) => num("c_" + k)), spend = vals.reduce((x, y) => x + y, 0);
   const a = { ageNow: +$("ageNow").value, ageFree: +$("ageFree").value, savings: num("savings"), rate: +$("rate").value,
     inflation: +$("inflation").value, tax: +$("tax").value, protect: $("protect").checked, spend,
-    kids: +$("kids").value, kidAge: +$("kidAge").value, kidCost: num("kidCost"), kidYears: +$("kidYears").value,
+    rent: num("c_rent"), kids: +$("kids").value, kidAge: +$("kidAge").value, kidCost: num("kidCost"), kidYears: +$("kidYears").value,
     kidSchoolAge: +$("kidSchoolAge").value, kidTuition: num("kidTuition"), kidSchoolYears: Math.max(0, +$("kidSchoolEnd").value - +$("kidSchoolAge").value),
+    house: $("house").checked, houseAge: +$("houseAge").value, housePrice: num("housePrice"),
     state: $("taxMode").value === "us" ? $("state").value : "" };
   const p = current = plan(a);
 
   $("ageNowOut").textContent = a.ageNow; $("ageFreeOut").textContent = a.ageFree;
   $("rateOut").textContent = a.rate.toFixed(1) + "%"; $("inflationOut").textContent = a.inflation.toFixed(1) + "%";
-  $("inflationHint").textContent = `How much more living costs each year. What costs $100 today costs about ${"$" + (100 * (1 + a.inflation / 100)).toFixed(2)} next year.`;
+  $("inflationHint").textContent = `How much more living costs each year. What costs $100 today costs about ${"$" + (100 * (1 + a.inflation / 100)).toFixed(2)} next year. Always counted until you are free.`;
+  $("protectHint").textContent = a.protect
+    ? `On: you spend only part of the interest and leave the rest in the bank. Deposit needed: ${isFinite(p.targetSafe) ? short(p.targetSafe) : "no amount is enough"}, instead of ${short(p.targetPlain)}.`
+    : `Off: you spend all the interest. The interest stays the same every year while prices keep rising, so it buys a little less each year. Deposit needed: ${short(p.targetPlain)}. Ticked: ${isFinite(p.targetSafe) ? short(p.targetSafe) : "no amount is enough"}.`;
   $("kidsOut").textContent = a.kids; $("kidAgeOut").textContent = a.kidAge; $("kidYearsOut").textContent = a.kidYears; $("kidSchoolAgeOut").textContent = a.kidSchoolAge; $("kidSchoolEndOut").textContent = $("kidSchoolEnd").value;
   $("kidMore").hidden = a.kids === 0;
+  $("houseAgeOut").textContent = a.houseAge; $("houseMore").hidden = !a.house;
   const us = !!a.state, zipSt = zipState($("zip").value), zipLen = $("zip").value.replace(/\D/g, "").length;
   $("taxUs").hidden = !us; $("taxOwn").hidden = us;
   $("taxOut").textContent = us ? "" : a.tax + "%";
@@ -575,9 +634,10 @@ function render() {
     $("outLead").textContent = "This plan cannot work yet";
     $("outBig").textContent = "Interest rate is not above inflation";
     $("outUnit").textContent = "";
-    $("outSub").textContent = `At ${a.rate.toFixed(1)}% interest and ${a.inflation.toFixed(1)}% inflation, no deposit can keep up with the cost of living forever. Use a higher interest rate, or switch off "Keep affording the same life as things get more expensive".`;
+    $("outSub").textContent = `At ${a.rate.toFixed(1)}% interest and ${a.inflation.toFixed(1)}% inflation, no deposit can keep up with the cost of living forever. Use a higher interest rate or lower inflation, or untick "Also count inflation after I am free".`;
     ["outTarget", "outPct"].forEach(id => $(id).textContent = "No amount");
-    ["outTargetNote", "outPctNote", "ages", "plot", "stub", "kidNote"].forEach(id => $(id).textContent = "");
+    ["outTargetNote", "outPctNote", "ages", "plot", "stub", "kidNote", "lifeNote", "houseNote", "houseInfl", "houseStub", "houseStubTitle"].forEach(id => $(id).textContent = "");
+    $("houseStubBox").hidden = true;
     $("readout").textContent = "Nothing to chart until the interest rate is above inflation.";
     $("meter").querySelectorAll("i").forEach(c => c.className = "");
     return;
@@ -585,13 +645,20 @@ function render() {
   $("outLead").textContent = `To live on bank interest alone from age ${a.ageFree}, earn`;
   $("outBig").textContent = money(p.gross);
   $("outUnit").textContent = p.taxAmt > .5 ? "a month, before tax" : "a month";
+  const pc = v => (p.takeHome > 0 ? Math.round(v / p.takeHome * 100) : 0) + "%";   // share of take-home pay
   $("outSub").textContent = p.ahead
-    ? `Your ${money(a.savings)} already grows past the deposit you need by age ${a.ageFree} with no more saving. You only need to cover ${money(spend + p.kid.monthly)} a month of living${p.kid.monthly > .5 ? " and kid" : ""} costs until then.`
-    : `${p.taxAmt > .5 ? "That is " + money(p.takeHome) + " after tax: " : "That is "}${money(spend)} to live on now, ${p.kid.monthly > .5 ? money(p.kid.monthly) + " for kids, " : ""}plus ${money(p.save)} into the bank every month for ${yrs}.`;
+    ? `Your ${money(a.savings)} already grows past the deposit you need${p.house.on ? " and the money for the house" : ""} by age ${a.ageFree} with no more saving. You only need to cover ${money(spend + p.kid.monthly)} a month of living${p.kid.monthly > .5 ? " and kid" : ""} costs until then.`
+    : `${p.taxAmt > .5 ? "That is " + money(p.takeHome) + " after tax: " : "That is "}${pc(spend)} to live on now, ${p.kid.monthly > .5 ? pc(p.kid.monthly) + " for kids, " : ""}plus ${pc(p.save)} into the bank every month for ${yrs}.`;
+  $("lifeNote").textContent = ""; $("lifeNote").hidden = true;
+  const hs = p.house, endBal = p.series[p.series.length - 1].bal;
+  $("houseNote").innerHTML = !a.house ? "Tick to add buying a house to the plan."
+    : !hs.on ? "Type a price to add the house to the plan."
+    : ((hs.binds ? ` The house is the <b>harder</b> goal here: to pay for the house in full by age ${hs.age}, you must save more than the deposit needs each month.` : "") +
+      (hs.extra > .5 && hs.age > a.ageFree ? ` * You buy the house after you are financially free, so ${money(hs.extra)} must be set aside in the bank by age ${a.ageFree}.` : "") +
+      (hs.rent > .5 ? ` Rent stops counting after buying the house.` : "")).trim();
   $("segLive").style.flexGrow = spend; $("segKid").style.flexGrow = p.kid.monthly; $("legKid").textContent = money(p.kid.monthly); $("legKidLi").hidden = p.kid.monthly < .5;
-  $("kidNote").textContent = a.kids === 0 ? "Set to 1 or more to add the cost of raising kids to the plan."
-    : `${a.kids} ${a.kids === 1 ? "kid" : "kids"}${a.kids > 1 ? ", two years apart" : ""}. Daily life: about ${money(p.kid.total)} in total over ${a.kidYears} ${a.kidYears === 1 ? "year" : "years"}${a.kids > 1 ? " each" : ""}, with inflation.` +
-      (p.kid.tuition > .5 ? ` Tuition: about ${money(p.kid.tuition)} in total over ${a.kidSchoolYears} ${a.kidSchoolYears === 1 ? "year" : "years"}${a.kids > 1 ? " each" : ""}, from the kid's age ${a.kidSchoolAge} to ${a.kidSchoolAge + a.kidSchoolYears}. Together ${money(p.kid.total + p.kid.tuition)}.` : "");
+  $("kidNote").textContent = a.kids === 0 ? "Set to 1 or more to add the cost of raising kids to the plan." : "";
+  $("kidNote").hidden = a.kids !== 0;
   $("segSave").style.flexGrow = p.save; $("segTax").style.flexGrow = p.taxAmt;
   $("legLive").textContent = money(spend); $("legSave").textContent = money(p.save); $("legTax").textContent = money(p.taxAmt);
 
@@ -604,8 +671,16 @@ function render() {
       (STATES[a.state][4].length ? row(STATES[a.state][0] + " income tax", p.parts.state / 12, "minus") : `<div><dt>${STATES[a.state][0]} income tax</dt><dd>none</dd></div>`);
   } else stub += row(`Tax at ${a.tax}%`, p.taxAmt, "minus");
   $("stub").innerHTML = stub + row("Take-home pay", p.takeHome, "net");
+  $("houseStubBox").hidden = !hs.on;
+  $("houseInfl").textContent = hs.on ? `With inflation, ${money(a.housePrice)} in today's price is about ${money(hs.cost)} at age ${hs.age}.` : "";
+  if (hs.on) {
+    const later = hs.age > a.ageFree;
+    $("houseStubTitle").textContent = `House price at age ${hs.age}`;
+    $("houseStub").innerHTML = (later ? row(`Set aside, by age ${a.ageFree}*`, hs.extra, "") + row(`With interest, by age ${hs.age}`, hs.before, "") : row("In the bank", hs.before, "")) +
+      row("House price", hs.cost, "minus") + row(later ? "Left over" : "Left in the bank", Math.max(0, hs.before - hs.cost), "net");
+  }
   $("outTarget").textContent = money(p.target);
-  $("outTargetNote").textContent = `In the bank by age ${a.ageFree}.`;
+  $("outTargetNote").textContent = `In the bank by age ${a.ageFree}.` + (hs.extra > .5 ? ` Plus ${money(hs.extra + hs.rentExtra)} for the house${hs.rentExtra > .5 ? " and the rent until you buy it" : ""}.` : "");
   const pct = Math.min(1, p.pct);
   $("outPct").textContent = (pct * 100 >= 10 || pct === 0 ? Math.round(pct * 100) : (pct * 100).toFixed(1)) + "%";
   $("meter").querySelectorAll("i").forEach((c, i) => c.className = i < Math.round(pct * 20) || (i === 0 && pct > 0) ? "on" : "");
